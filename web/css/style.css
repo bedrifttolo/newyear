@@ -95,6 +95,8 @@ button.cell:hover:not(:disabled) { background: var(--block-hover); }
 [data-on] .pop { animation: slam .18s calc(var(--i) * 65ms + var(--late, 0s)) cubic-bezier(.1, .9, .2, 1) backwards; }
 .squad:nth-child(2) { --late: .4s; }
 .squad:nth-child(3) { --late: .8s; }
+.squad.host { --late: 1.3s; }
+.squad.host p { color: #fff; }
 
 /* ---------- 2: send frem ---------- */
 .split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--side); }

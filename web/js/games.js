@@ -1,6 +1,6 @@
 import { html, useEffect, useState } from '/vendor/preact-htm.js';
 import { BID_TASK, playableStatements, started } from '/shared/game.js';
-import { BID_SECONDS } from '/shared/content.js';
+import { BID_SECONDS, HOST } from '/shared/content.js';
 import { dispatch } from './store.js';
 import { fireworks, TEAM_COLORS } from './fireworks.js';
 import { Cell, Rail, Slam, Timer, cx, useTimer } from './ui.js';
@@ -33,6 +33,10 @@ export function Lineup({ state }) {
       <h2>${team.name}</h2>
       <p>${team.people.map((p, i) => html`<span class="pop" style=${{ '--i': i }}>${p.name}</span> `)}</p>
     </div>`)}
+    <div class="squad host">
+      <h2>Programleder</h2>
+      <p><span class="pop" style="--i:0">${HOST}</span></p>
+    </div>
   <//>`;
 }
 

@@ -1,14 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, reduce, scores, boardScore, finalResult, describe, started, CLUES, TEAM_IDS } from '../shared/game.js';
-import { FINAL } from '../shared/content.js';
+import { FINAL, HOST } from '../shared/content.js';
 
 const play = (...actions) => actions.reduce(reduce, newGame());
 const totals = (s) => TEAM_IDS.map((t) => scores(s)[t].total);
 
-test('nytt spill: tre lag med seks personer og null poeng', () => {
+test('nytt spill: tre lag, programlederen spiller ikke, og null poeng', () => {
   const s = newGame();
-  assert.deepEqual(s.teams.map((t) => t.people.length), [6, 6, 6]);
+  assert.deepEqual(s.teams.map((t) => t.people.length), [5, 6, 5]);
+  assert.ok(!s.teams.some((t) => t.people.some((p) => p.name === HOST)));
   assert.deepEqual(totals(s), [0, 0, 0]);
   assert.equal(CLUES.size, 25);
 });

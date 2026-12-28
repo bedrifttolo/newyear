@@ -1,10 +1,12 @@
 // Alt innholdet i spillene. Lag, oppgaver og påstander kan også endres på /vert
 // mens spillet går. Det som står her er utgangspunktet for et nytt spill.
 
+export const HOST = 'Thomas';
+
 export const TEAMS = [
-  { id: 'a', name: 'Lag 1', people: ['Thomas', 'Chris', 'Ruben', 'Erlend', 'Elijah', 'Stian'] },
+  { id: 'a', name: 'Lag 1', people: ['Chris', 'Ruben', 'Erlend', 'Elijah', 'Stian'] },
   { id: 'b', name: 'Lag 2', people: ['Henrik', 'Adrian', 'Markus', 'Andrea', 'Fisken', 'Radushan'] },
-  { id: 'c', name: 'Lag 3', people: ['Daria', 'Farah', 'Ahmed', 'Kristian', 'Håvard', 'Preben'] },
+  { id: 'c', name: 'Lag 3', people: ['Daria', 'Ahmed', 'Kristian', 'Håvard', 'Preben'] },
 ];
 
 // «title» leses etter «Send frem den som …»
