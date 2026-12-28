@@ -1,0 +1,44 @@
+@font-face { font-family: 'League Gothic'; src: url(/fonts/league-gothic.woff2) format('woff2'); font-stretch: 75% 100%; font-display: block; }
+@font-face { font-family: 'Schibsted Grotesk'; src: url(/fonts/schibsted-grotesk.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Caudex'; src: url(/fonts/caudex-bold.woff2) format('woff2'); font-weight: 700; font-display: block; }
+
+:root {
+  --a: #ff4a35; /* rødt lys fra klubben i videoen */
+  --b: #3df07a; /* knekklysene */
+  --c: #5cc8ff; /* blålyset */
+  --gold: #ffc247;
+  --jeopardy: #060ce9;
+  --ink: #000;
+  --block: rgb(26 26 28 / .9);
+  --block-hover: rgb(66 66 70 / .94);
+  --bar: 96px;
+  --side: clamp(18px, 2.6vw, 52px);
+  --display: 'League Gothic', 'Arial Narrow', Impact, sans-serif;
+  --text: 'Schibsted Grotesk', system-ui, sans-serif;
+  --clue: 'Caudex', Georgia, serif;
+  color-scheme: dark;
+}
+[data-team='a'] { --team: var(--a); }
+[data-team='b'] { --team: var(--b); }
+[data-team='c'] { --team: var(--c); }
+
+* { box-sizing: border-box; margin: 0; }
+html { background: #000; color: #fff; font: 500 clamp(16px, 1.15vw, 24px)/1.4 var(--text); -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }
+button, input, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:disabled { cursor: default; }
+ol { list-style: none; padding: 0; }
+:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+[tabindex='-1']:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.loading { padding: 40vh var(--side) 0; font: 56px/1 var(--display); }
+
+.btn { font: 32px/1 var(--display); padding: 11px 20px 12px; background: #fff; color: #000; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--gold); }
+.btn:active:not(:disabled) { transform: translateY(2px); }
+.btn.quiet { background: var(--block); color: #fff; }
+.btn.quiet:hover:not(:disabled) { background: var(--block-hover); }
+.btn:disabled { opacity: .5; }
+.btn.danger { background: var(--a); }
+.actions { display: flex; flex-wrap: wrap; gap: 4px; }

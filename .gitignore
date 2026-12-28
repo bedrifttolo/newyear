@@ -1,0 +1,6 @@
+.DS_Store
+node_modules
+data/*
+!data/.gitkeep
+lyder/*
+!lyder/LES-MEG.md

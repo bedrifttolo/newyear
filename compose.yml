@@ -1,0 +1,14 @@
+name: nyttarsleker
+
+services:
+  web:
+    build: .
+    ports:
+      - "2027:2027"
+    volumes:
+      # Vanlig mappe på maskinen, ikke et Docker-volum. Poengene overlever derfor også
+      # «docker compose down -v», ny bygging og ny installasjon av Docker.
+      - ./data:/data
+      - ./lyder:/lyder:ro
+    restart: unless-stopped
+    init: true

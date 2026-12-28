@@ -1,0 +1,21 @@
+body { max-width: 900px; margin: 0 auto; padding: 24px 18px 80px; font-size: 17px; }
+h1 { font: 400 64px/.95 var(--display); }
+h2 { font: 400 40px/1 var(--display); margin: 48px 0 6px; }
+p { max-width: 62ch; }
+.warn { background: var(--a); color: #000; font-weight: 600; padding: 10px 14px; margin: 14px 0; }
+.status { position: sticky; top: 0; background: var(--gold); color: #000; font-weight: 600; padding: 8px 14px; z-index: 1; }
+form { margin-top: 14px; }
+label { display: block; font-weight: 600; margin-top: 12px; }
+input, textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; background: #1b1b1b; border: 2px solid #777; color: #fff; }
+textarea { min-height: 5.6em; resize: vertical; }
+fieldset { border: 0; border-top: 4px solid var(--team, #fff); padding: 8px 0 18px; }
+.row { display: grid; grid-template-columns: 1fr 190px; gap: 0 12px; }
+.save { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+caption { text-align: left; font: 28px/1 var(--display); padding-bottom: 6px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-top: 1px solid #555; }
+th { width: 3em; font: 26px/1 var(--display); color: var(--gold); }
+td:last-child { font-weight: 700; width: 42%; }
+code { background: #222; padding: 1px 5px; }
+.btn { font-size: 28px; white-space: normal; }
+@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
