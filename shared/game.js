@@ -4,7 +4,6 @@
 import { TEAMS, TASKS, BID_TASK, STATEMENTS, CATEGORIES, FINAL } from './content.js';
 
 export const TEAM_IDS = ['a', 'b', 'c'];
-export const TOP_VALUE = 5;
 
 export const CLUES = new Map();
 for (const cat of CATEGORIES) {
@@ -16,37 +15,24 @@ for (const cat of CATEGORIES) {
 
 const perTeam = (value) => Object.fromEntries(TEAM_IDS.map((t) => [t, typeof value === 'function' ? value() : value]));
 
-/** To skjulte dobler: aldri i samme kategori og aldri på den øverste raden, slik som på TV. */
-export function pickDoubles(random = Math.random) {
-  const weight = { 2: 1, 3: 3, 4: 4, 5: 3 };
-  const pool = [...CLUES.values()].filter((c) => c.kind !== 'majority' && weight[c.value]);
-  const draw = (list) => {
-    let r = random() * list.reduce((sum, c) => sum + weight[c.value], 0);
-    return list.find((c) => (r -= weight[c.value]) < 0) ?? list.at(-1);
-  };
-  const first = draw(pool);
-  const second = draw(pool.filter((c) => c.categoryId !== first.categoryId));
-  return [first.id, second.id];
-}
-
-const freshScores = (doubles) => ({
+const freshScores = () => ({
   adjust: perTeam(0),
   minutes: [null, null, null],
   tasks: TASKS.map(() => ({ open: false, winners: [] })),
   bid: { team: null, count: 10, result: null },
-  jeopardy: { picker: 'a', deduct: true, doubles, cells: {}, final: { step: 'wager', wagers: {}, guesses: {} } },
+  jeopardy: { picker: 'a', deduct: true, cells: {}, final: { step: 'wager', wagers: {}, guesses: {} } },
   statementPlay: {},
   cage: perTeam(() => ({ caught: 0, lost: 0 })),
   secret: {},
 });
 
-export function newGame(doubles = pickDoubles()) {
+export function newGame() {
   return {
-    v: 2,
+    v: 3,
     teams: TEAMS.map((t) => ({ ...t, people: t.people.map((name, i) => ({ id: `${t.id}${i + 1}`, name })) })),
     taskText: TASKS.map((t) => ({ ...t })),
     statements: STATEMENTS.map((s, i) => ({ id: `p${i + 1}`, ...s })),
-    ...freshScores(doubles),
+    ...freshScores(),
   };
 }
 
@@ -56,7 +42,6 @@ export function jeopardyMark(state, clueId, team) {
   const clue = CLUES.get(clueId);
   const cell = state.jeopardy.cells[clueId];
   if (!clue || !cell) return null;
-  if (cell.wager && cell.wager.team !== team) return null;
   if (clue.kind === 'majority') {
     if (!cell.majority) return null;
     if (cell.majority === 'tie') return 'right';
@@ -69,11 +54,10 @@ export function jeopardyMark(state, clueId, team) {
 export function clueScore(state, clueId, team) {
   const mark = jeopardyMark(state, clueId, team);
   if (!mark) return 0;
-  const cell = state.jeopardy.cells[clueId];
-  const value = cell.wager ? cell.wager.amount : CLUES.get(clueId).value;
+  const { value } = CLUES.get(clueId);
   if (mark === 'right') return value;
   if (mark === 'half') return value / 2;
-  return cell.wager || state.jeopardy.deduct ? -value : 0;
+  return state.jeopardy.deduct ? -value : 0;
 }
 
 /** Jeopardy-poeng på brettet, uten finalen. */
@@ -141,13 +125,6 @@ export function scores(state) {
   return out;
 }
 
-export function wagerLimits(state, clueId, team) {
-  const value = CLUES.get(clueId).value;
-  // TV-regelen er hele summen eller høyeste verdi på brettet. Dobbel verdi er alltid lov,
-  // siden husreglene kaller rutene «doble poengsummer».
-  return { min: 1, max: Math.max(boardScore(state, team), TOP_VALUE, value * 2), double: value * 2 };
-}
-
 // ---------- handlinger ----------
 
 const fail = (message) => { throw new Error(message); };
@@ -202,15 +179,9 @@ const ACTIONS = {
     const cell = cellOf(s, a.clue);
     put(cell, 'majority', a.pick == null ? null : oneOf(a.pick, ['a', 'b', 'tie']));
   },
-  jWager(s, a) {
-    const cell = cellOf(s, a.clue);
-    if (!s.jeopardy.doubles.includes(a.clue)) fail('Ruten er ikke en dobbel');
-    const { min, max } = wagerLimits(s, a.clue, team(a.team));
-    cell.wager = { team: a.team, amount: half(a.amount, min, max) };
-  },
   jClose(s, a) {
     const cell = cellOf(s, a.clue);
-    const played = cell.shown || cell.wager || cell.majority || Object.keys(cell.marks ?? {}).length > 0;
+    const played = cell.shown || cell.majority || Object.keys(cell.marks ?? {}).length > 0;
     if (!played) { delete s.jeopardy.cells[a.clue]; return; }
     if (cell.used) return;
     cell.used = true;
@@ -261,9 +232,8 @@ const ACTIONS = {
   },
 
   /** Nullstiller poeng og brett, men beholder lag, oppgaver og påstander. */
-  reset(s, a) {
-    if (!Array.isArray(a.doubles) || a.doubles.length !== 2 || !a.doubles.every((id) => CLUES.has(id))) fail('Ugyldige dobler');
-    Object.assign(s, freshScores([...a.doubles]));
+  reset(s) {
+    Object.assign(s, freshScores());
     s.round = (s.round ?? 0) + 1; // forteller alle skjermer at en ny runde har startet
   },
 };
@@ -291,7 +261,7 @@ export function describe(before, after, action) {
 
 /** Er det noe å nullstille? */
 export function started(state) {
-  const fresh = freshScores(state.jeopardy.doubles);
+  const fresh = freshScores();
   return Object.keys(fresh).some((key) => JSON.stringify(state[key]) !== JSON.stringify(fresh[key]));
 }
 

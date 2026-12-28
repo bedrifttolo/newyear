@@ -24,7 +24,7 @@ Alle på samme wifi kan åpne begge sidene og endre poeng. Det er ingen innloggi
 
 Trykk på en poengsum nederst for å se hvor poengene kommer fra, skrive inn en ny sum, angre eller nullstille.
 
-«Nullstill spillet» står også på forsiden så lenge noe er spilt. Den fjerner poeng, kort og brukte ruter og trekker nye dobler. Lag, påstander og oppgaver beholdes.
+«Nullstill spillet» står også på forsiden så lenge noe er spilt. Den fjerner poeng, kort og brukte ruter. Lag, påstander og oppgaver beholdes.
 
 Øv på midnatt: http://localhost:2027/?klokke=2026-12-31T23:59:45
 

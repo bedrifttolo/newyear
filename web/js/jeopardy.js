@@ -1,6 +1,6 @@
 import { html, useEffect, useMemo, useRef, useState } from '/vendor/preact-htm.js';
 import { CATEGORIES, CLUE_SECONDS, FINAL } from '/shared/content.js';
-import { CLUES, boardScore, clueScore, finalResult, jeopardyMark, scores, wagerLimits } from '/shared/game.js';
+import { CLUES, boardScore, clueScore, finalResult, jeopardyMark, scores } from '/shared/game.js';
 import { dispatch } from './store.js';
 import { fireworks } from './fireworks.js';
 import { Cell, Rail, Slam, Timer, cx, fmt, signed, useTimer } from './ui.js';
@@ -53,28 +53,6 @@ function Screen({ rect, label, className, children }) {
   return html`<div class=${cx('screen', className)} role="dialog" aria-modal="true" aria-label=${label} tabindex="-1" ref=${ref} data-lenis-prevent>${children}</div>`;
 }
 
-function Wager({ state, clue }) {
-  const team = state.teams.find((t) => t.id === state.jeopardy.picker);
-  const { min, max, double } = wagerLimits(state, clue.id, team.id);
-  const [amount, setAmount] = useState(double);
-  const set = (n) => setAmount(Math.max(min, Math.min(max, n)));
-  useEffect(() => { fireworks.salute(9, ['#ffc247', '#ffffff']); }, []);
-  return html`<div class="double">
-    <${Slam}>Dagens dobbel<//>
-    <p>Bare ${team.name} svarer, og velger selv hvor mye de satser. Minst ${fmt(min)}, høyst ${fmt(max)} poeng.</p>
-    <div class="wager">
-      <div class="stepper" role="group" aria-label="Innsats">
-        <button type="button" aria-label="Ett mindre" disabled=${amount <= min} onClick=${() => set(amount - 1)}>−</button>
-        <output>${fmt(amount)}</output>
-        <button type="button" aria-label="Ett mer" disabled=${amount >= max} onClick=${() => set(amount + 1)}>+</button>
-      </div>
-      <button type="button" class="btn quiet" onClick=${() => set(double)}>Dobbel verdi: ${fmt(double)}</button>
-      ${max > double && html`<button type="button" class="btn quiet" onClick=${() => set(max)}>Alt: ${fmt(max)}</button>`}
-      <button type="button" class="btn" onClick=${() => dispatch('jWager', { clue: clue.id, team: team.id, amount })}>Vis spørsmålet</button>
-    </div>
-  </div>`;
-}
-
 function Sound({ src }) {
   const audio = useRef();
   const [playing, setPlaying] = useState(false);
@@ -93,7 +71,6 @@ export function Clue({ state, id, rect, sounds, close }) {
   const clue = CLUES.get(id);
   const cell = state.jeopardy.cells[id] ?? {};
   const timer = useTimer(CLUE_SECONDS);
-  const waitingForWager = state.jeopardy.doubles.includes(id) && !cell.wager && !cell.shown;
   const majority = clue.kind === 'majority';
   const done = majority ? !!cell.majority : !!cell.shown;
   const leave = () => { dispatch('jClose', { clue: id }); close(); };
@@ -103,8 +80,8 @@ export function Clue({ state, id, rect, sounds, close }) {
     const onKey = (event) => {
       if (event.target.closest?.('button, input')) { if (event.key !== 'Escape') return; }
       if (event.key === 'Escape') leave();
-      else if (event.key === ' ' && !waitingForWager) { event.preventDefault(); timer.running ? timer.stop() : timer.start(); }
-      else if (event.key === 'Enter' && !waitingForWager && !majority) show();
+      else if (event.key === ' ') { event.preventDefault(); timer.running ? timer.stop() : timer.start(); }
+      else if (event.key === 'Enter' && !majority) show();
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
@@ -112,7 +89,6 @@ export function Clue({ state, id, rect, sounds, close }) {
 
   const length = (clue.text ?? '').length;
   const columns = (team) => {
-    if (cell.wager && cell.wager.team !== team.id) return html`<p class="cell idle"><span class="cell-label">Står over</span></p>`;
     const mark = jeopardyMark(state, id, team.id);
     if (majority) {
       const guess = cell.guesses?.[team.id];
@@ -124,8 +100,8 @@ export function Clue({ state, id, rect, sounds, close }) {
       return ['a', 'b'].map((pick) => html`<${Cell} key=${pick} label="Laget gjetter" value=${pick.toUpperCase()} on=${guess === pick}
         onClick=${() => dispatch('jGuess', { clue: id, team: team.id, pick: guess === pick ? null : pick })} />`);
     }
-    const value = cell.wager?.amount ?? clue.value;
-    const penalty = cell.wager || state.jeopardy.deduct ? signed(-value) : '0';
+    const { value } = clue;
+    const penalty = state.jeopardy.deduct ? signed(-value) : '0';
     const set = (next) => dispatch('jMark', { clue: id, team: team.id, mark: mark === next ? null : next });
     return html`
       <${Cell} label="Riktig" value=${signed(value)} on=${mark === 'right'} onClick=${() => set('right')} />
@@ -135,35 +111,34 @@ export function Clue({ state, id, rect, sounds, close }) {
 
   return html`<${Screen} rect=${rect} label=${`${clue.category} for ${clue.value} poeng`} className="clue">
     <header>
-      <p>${clue.category} <b>${fmt(cell.wager?.amount ?? clue.value)} poeng</b></p>
+      <p>${clue.category} <b>${clue.value} poeng</b></p>
       <div class="actions">
         ${(cell.used || done) && html`<button type="button" class="btn quiet" onClick=${() => { dispatch('jReopen', { clue: id }); close(); }}>Legg ruten tilbake</button>`}
         <button type="button" class="btn" onClick=${leave}>Til brettet</button>
       </div>
     </header>
-    ${waitingForWager ? html`<${Wager} state=${state} clue=${clue} />` : html`
-      <div class="question">
-        ${majority ? html`<div class="versus">
-            ${['a', 'b'].map((pick) => html`<button type="button" class=${cx('side', cell.majority === pick && 'won', cell.majority && cell.majority !== pick && cell.majority !== 'tie' && 'lost')}
-              aria-pressed=${cell.majority === pick} onClick=${() => dispatch('jMajority', { clue: id, pick: cell.majority === pick ? null : pick })}>
-              <b>${pick.toUpperCase()}</b><span>${clue[pick]}</span></button>`)}
-          </div>
-          <p class="hint">${cell.majority ? 'Trykk igjen for å rette.' : 'Lagene gjetter først. Så stemmer alle samtidig, og du trykker på det flest valgte.'}</p>`
-        : clue.kind === 'sound' ? html`<p class="clue-text">Hvor kommer lyden fra?</p>
-          ${sounds[id] ? html`<${Sound} src=${sounds[id]} />` : !done && html`<p class="hint">Programlederen spiller av lyden.</p>`}`
-        : html`${clue.kind === 'sample' && html`<p class="hint">Hvilken nyere sang har brukt denne?</p>`}
-          <p class="clue-text" style=${{ '--fit': length < 45 ? 1.25 : length < 90 ? 1 : 0.82 }}>${clue.text}</p>
-          ${clue.kind === 'sample' && sounds[id] && html`<${Sound} src=${sounds[id]} />`}`}
-        ${done && !majority && html`<p class="answer reveal">${clue.answer}</p>`}
-        ${done && clue.kind === 'sound' && html`<p class="hint">${clue.play}</p>`}
-      </div>
-      <div class="controls">
-        <${Timer} timer=${timer} seconds=${CLUE_SECONDS} />
-        ${majority
-          ? html`<button type="button" class=${cx('btn', cell.majority !== 'tie' && 'quiet')} aria-pressed=${cell.majority === 'tie'} onClick=${() => dispatch('jMajority', { clue: id, pick: cell.majority === 'tie' ? null : 'tie' })}>Helt likt, alle får poeng</button>`
-          : !done && html`<button type="button" class="btn" onClick=${show}>Vis fasit</button>`}
-      </div>
-      ${(done || majority) && html`<${Rail} teams=${state.teams} className="pair">${columns}<//>`}`}
+    <div class="question">
+      ${majority ? html`<div class="versus">
+          ${['a', 'b'].map((pick) => html`<button type="button" class=${cx('side', cell.majority === pick && 'won', cell.majority && cell.majority !== pick && cell.majority !== 'tie' && 'lost')}
+            aria-pressed=${cell.majority === pick} onClick=${() => dispatch('jMajority', { clue: id, pick: cell.majority === pick ? null : pick })}>
+            <b>${pick.toUpperCase()}</b><span>${clue[pick]}</span></button>`)}
+        </div>
+        <p class="hint">${cell.majority ? 'Trykk igjen for å rette.' : 'Lagene gjetter først. Så stemmer alle samtidig, og du trykker på det flest valgte.'}</p>`
+      : clue.kind === 'sound' ? html`<p class="clue-text">Hvor kommer lyden fra?</p>
+        ${sounds[id] ? html`<${Sound} src=${sounds[id]} />` : !done && html`<p class="hint">Programlederen spiller av lyden.</p>`}`
+      : html`${clue.kind === 'sample' && html`<p class="hint">Hvilken nyere sang har brukt denne?</p>`}
+        <p class="clue-text" style=${{ '--fit': length < 45 ? 1.25 : length < 90 ? 1 : 0.82 }}>${clue.text}</p>
+        ${clue.kind === 'sample' && sounds[id] && html`<${Sound} src=${sounds[id]} />`}`}
+      ${done && !majority && html`<p class="answer reveal">${clue.answer}</p>`}
+      ${done && clue.kind === 'sound' && html`<p class="hint">${clue.play}</p>`}
+    </div>
+    <div class="controls">
+      <${Timer} timer=${timer} seconds=${CLUE_SECONDS} />
+      ${majority
+        ? html`<button type="button" class=${cx('btn', cell.majority !== 'tie' && 'quiet')} aria-pressed=${cell.majority === 'tie'} onClick=${() => dispatch('jMajority', { clue: id, pick: cell.majority === 'tie' ? null : 'tie' })}>Helt likt, alle får poeng</button>`
+        : !done && html`<button type="button" class="btn" onClick=${show}>Vis fasit</button>`}
+    </div>
+    ${(done || majority) && html`<${Rail} teams=${state.teams} className="pair">${columns}<//>`}
   <//>`;
 }
 

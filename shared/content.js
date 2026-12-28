@@ -27,10 +27,10 @@ export const BID_TASK = 2; // oppgaven med bud: 3 poeng hvis det går, ellers 2 
 export const STATEMENTS = [
   { text: 'Hvem i rommet har sovnet på badet her med fotmatte oppå hodet?', answer: 'Håvard' },
   { text: 'Hvem i rommet er bedre kjent som «Chuggekongen»?', answer: 'Preben' },
-  { text: '', answer: '' },
-  { text: '', answer: '' },
-  { text: '', answer: '' },
-  { text: '', answer: '' },
+  { text: 'Hvem i rommet møter alltid opp med kun 3 pils, og ender med å drikke 6?', answer: 'Henrik' },
+  { text: 'Hvem i rommet har skåret på straffespark som keeper for Fyllingsdalen?', answer: 'Markus' },
+  { text: 'Hvem i rommet snakker mest og høyest?', answer: 'Stian' },
+  { text: 'Hvem i rommet har hatt flest hjernerystelser fra å spille fotball?', answer: 'Erlend' },
 ];
 
 // kind: sound = verten spiller en lyd, sample = halve poeng for artist og tittel,
@@ -63,7 +63,7 @@ export const CATEGORIES = [
       { value: 2, text: 'Hvilket år ble Pokémon GO lansert og alle plutselig begynte å gå tur?', answer: '2016' },
       { value: 3, text: 'Hvilket år vant Norge Eurovision med Alexander Rybak og Fairytale?', answer: '2009' },
       { value: 4, text: 'Hvilket år ble Fortnite Battle Royale lansert, Despacito tok over verden og Norge hadde stortingsvalg?', answer: '2017' },
-      { value: 5, text: 'Hvilket år kom GTA V, Ylvis ga ut The Fox og Norge fikk Erna Solberg som statsminister?', answer: '2013' },
+      { value: 5, text: 'Hvilket år kranglet hele internett om en kjole var hvit og gull eller blå og svart, og Justin Bieber stormet av scenen i Oslo etter én sang?', answer: '2015' },
     ],
   },
   {

@@ -1,5 +1,4 @@
 import { html, useEffect, useRef, useState } from '/vendor/preact-htm.js';
-import { pickDoubles } from '/shared/game.js';
 import { dispatch } from './store.js';
 
 /** Spør én gang til før alt nullstilles. Kan angres fra poengoversikten. */
@@ -7,7 +6,7 @@ export function ResetButton({ className = 'quiet' }) {
   const [sure, setSure] = useState(false);
   if (!sure) return html`<button type="button" class=${`btn ${className}`} onClick=${() => setSure(true)}>Nullstill spillet</button>`;
   return html`
-    <button type="button" class="btn danger" onClick=${() => { setSure(false); dispatch('reset', { doubles: pickDoubles() }); }}>Ja, start på nytt</button>
+    <button type="button" class="btn danger" onClick=${() => { setSure(false); dispatch('reset'); }}>Ja, start på nytt</button>
     <button type="button" class=${`btn ${className}`} onClick=${() => setSure(false)}>Avbryt</button>`;
 }
 

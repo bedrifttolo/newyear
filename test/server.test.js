@@ -67,20 +67,22 @@ test('feil ved lagring gir ikke falsk bekreftelse', (t) => {
 
 test('et spill lagret med 100 til 500 beholder poengene når verdiene blir 1 til 5', (t) => {
   const dir = tempDir(t);
-  const state = newGame(['lyd-5', 'film-4']);
+  const state = newGame();
   state.v = 1;
   state.adjust.a = 1;
   state.taskText[0].text = state.taskText[0].text.replaceAll('vodka', 'sitronsaft');
   state.jeopardy.doubles = ['lyd-500', 'film-400'];
-  state.jeopardy.cells = { 'aar-300': { marks: { a: 'right', b: 'wrong' }, used: true }, 'lyd-500': { wager: { team: 'c', amount: 700 }, marks: { c: 'right' } } };
+  state.jeopardy.cells = { 'aar-300': { marks: { a: 'right', b: 'wrong' }, used: true }, 'lyd-500': { wager: { team: 'c', amount: 700 }, marks: { c: 'right' }, used: true }, 'sample-300': { wager: { team: 'a', amount: 600 }, used: true } };
   state.jeopardy.final.wagers = { a: 200 };
   fs.writeFileSync(path.join(dir, 'spill.json'), JSON.stringify({ rev: 9, state, undo: [{ label: 'x', state }], seen: [] }));
   const store = new GameStore(new Storage(dir));
-  assert.deepEqual(['a', 'b', 'c'].map((team) => total(store, team)), [4, -3, 7]);
-  assert.deepEqual(store.doc.state.jeopardy.doubles, ['lyd-5', 'film-4']);
+  assert.deepEqual(['a', 'b', 'c'].map((team) => total(store, team)), [4, -3, 5]);
+  assert.equal('doubles' in store.doc.state.jeopardy, false);
+  assert.deepEqual(store.doc.state.jeopardy.cells['lyd-5'], { marks: { c: 'right' }, used: true });
+  assert.equal(store.doc.state.jeopardy.cells['sample-3'], undefined, 'bare innsats, aldri spilt: tilbake på brettet');
   assert.equal(store.doc.state.jeopardy.final.wagers.a, 2);
   assert.match(store.doc.state.taskText[0].text, /vodka/);
   store.apply('1', { type: 'undo' });
-  assert.equal(store.doc.state.v, 2);
+  assert.equal(store.doc.state.v, 3);
   assert.equal(total(store, 'a'), 4);
 });

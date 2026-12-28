@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, reduce, scores, pickDoubles, boardScore, finalResult, describe, started, CLUES, TEAM_IDS } from '../shared/game.js';
+import { newGame, reduce, scores, boardScore, finalResult, describe, started, CLUES, TEAM_IDS } from '../shared/game.js';
 import { FINAL } from '../shared/content.js';
 
-const DOUBLES = ['lyd-5', 'film-4'];
-const play = (...actions) => actions.reduce(reduce, newGame(DOUBLES));
+const play = (...actions) => actions.reduce(reduce, newGame());
 const totals = (s) => TEAM_IDS.map((t) => scores(s)[t].total);
 
 test('nytt spill: tre lag med seks personer og null poeng', () => {
@@ -58,23 +57,6 @@ test('jeopardy: flertallet, og alle får poeng ved likt', () => {
   assert.deepEqual(totals(reduce(s, { type: 'jMajority', clue: 'flertall-2', pick: 'tie' })), [2, 2, 2]);
 });
 
-test('dagens dobbel: bare laget som valgte spiller, og innsatsen har tak', () => {
-  let s = play({ type: 'jWager', clue: 'lyd-5', team: 'b', amount: 99999 });
-  assert.equal(s.jeopardy.cells['lyd-5'].wager.amount, 10);
-  s = reduce(s, { type: 'jMark', clue: 'lyd-5', team: 'a', mark: 'right' });
-  s = reduce(s, { type: 'jMark', clue: 'lyd-5', team: 'b', mark: 'wrong' });
-  assert.deepEqual(totals(s), [0, -10, 0]);
-  assert.throws(() => play({ type: 'jWager', clue: 'lyd-1', team: 'a', amount: 1 }));
-});
-
-test('doblene ligger i ulike kategorier, aldri på øverste rad eller i flertallet', () => {
-  for (let i = 0; i < 2000; i++) {
-    const [x, y] = pickDoubles().map((id) => CLUES.get(id));
-    assert.notEqual(x.categoryId, y.categoryId);
-    for (const c of [x, y]) assert.ok(c.value > 1 && c.kind !== 'majority');
-  }
-});
-
 test('finalen: nærmest vinner innsatsen, de andre mister sin, null poeng står over', () => {
   let s = play(
     { type: 'jMark', clue: 'aar-5', team: 'a', mark: 'right' },
@@ -112,13 +94,13 @@ test('redigering beholder poeng, nullstilling beholder lagene', () => {
   let s = play({ type: 'secret', person: 'a1', done: true }, { type: 'secret', person: 'a2', done: true });
   s = reduce(s, { type: 'editTeam', team: 'a', name: 'Rakettene', people: [{ id: 'a1', name: 'Tom' }, { id: 'ny1', name: 'Nils' }] });
   assert.equal(scores(s).a.total, 1);
-  s = reduce(s, { type: 'reset', doubles: DOUBLES });
+  s = reduce(s, { type: 'reset' });
   assert.equal(s.teams[0].name, 'Rakettene');
   assert.deepEqual(totals(s), [0, 0, 0]);
 });
 
 test('ugyldige handlinger avvises og endrer ikke noe', () => {
-  const s = newGame(DOUBLES);
+  const s = newGame();
   const copy = structuredClone(s);
   for (const bad of [null, {}, { type: '__proto__' }, { type: 'constructor' }, { type: 'adjust', team: 'x', delta: 1 },
     { type: 'adjust', team: 'a', delta: 'mye' }, { type: 'jMark', clue: 'nope', team: 'a', mark: 'right' }, { type: 'secret', person: '__proto__', done: true }]) {
@@ -128,7 +110,7 @@ test('ugyldige handlinger avvises og endrer ikke noe', () => {
 });
 
 test('angreteksten sier hva som endret seg', () => {
-  const s = newGame(DOUBLES);
+  const s = newGame();
   const a = { type: 'minutes', round: 0, loser: 'a' };
   assert.equal(describe(s, reduce(s, a), a), 'Lag 1 −1, Lag 2 +1, Lag 3 +1');
 });
@@ -139,14 +121,22 @@ test('innsatsen kan være halve poeng når laget har halve poeng', () => {
 });
 
 test('nullstilling fjerner alt som er spilt, starter en ny runde og kan kjennes igjen', () => {
-  assert.equal(started(newGame(DOUBLES)), false);
+  assert.equal(started(newGame()), false);
   for (const action of [{ type: 'flip', task: 1, open: true }, { type: 'sShow', id: 'p1' }, { type: 'adjust', team: 'a', delta: 1 },
     { type: 'jShow', clue: 'aar-1' }, { type: 'cage', team: 'b', field: 'lost', count: 1 }, { type: 'secret', person: 'c2', done: true }]) {
     const s = play(action);
     assert.equal(started(s), true, action.type);
-    const clean = reduce(s, { type: 'reset', doubles: ['lyd-3', 'aar-4'] });
+    const clean = reduce(s, { type: 'reset' });
     assert.equal(started(clean), false, action.type);
     assert.equal(clean.round, 1);
-    assert.deepEqual(clean.jeopardy.doubles, ['lyd-3', 'aar-4']);
   }
+});
+
+test('ingen dobler: hver rute er verdt det som står på brettet, for alle lag', () => {
+  for (const [id, clue] of CLUES) {
+    if (clue.kind === 'majority') continue;
+    const s = play(...TEAM_IDS.map((team) => ({ type: 'jMark', clue: id, team, mark: 'right' })));
+    assert.deepEqual(totals(s), [clue.value, clue.value, clue.value], id);
+  }
+  assert.throws(() => play({ type: 'jWager', clue: 'lyd-3', team: 'a', amount: 6 }));
 });
