@@ -1,0 +1,8 @@
+{
+  "name": "nyttarsbuzzer",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "redis": "^5.0.0", "ws": "^8.18.0" }
+}
