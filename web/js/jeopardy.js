@@ -53,17 +53,18 @@ function Screen({ rect, label, className, children }) {
   return html`<div class=${cx('screen', className)} role="dialog" aria-modal="true" aria-label=${label} tabindex="-1" ref=${ref} data-lenis-prevent>${children}</div>`;
 }
 
-function Sound({ src }) {
+function Sound({ src, label = 'Spill lyden' }) {
   const audio = useRef();
   const [playing, setPlaying] = useState(false);
   const toggle = () => {
     if (playing) { audio.current.pause(); return; }
+    document.querySelectorAll('.sound audio').forEach((other) => other.pause());
     audio.current.currentTime = 0;
     audio.current.play().catch(() => setPlaying(false));
   };
   return html`<div class="sound">
     <audio ref=${audio} src=${src} preload="auto" onPlay=${() => setPlaying(true)} onPause=${() => setPlaying(false)} onEnded=${() => setPlaying(false)}></audio>
-    <button type="button" class="btn" onClick=${toggle}>${playing ? 'Stopp lyden' : 'Spill lyden'}</button>
+    <button type="button" class="btn" onClick=${toggle}>${playing ? 'Stopp lyden' : label}</button>
   </div>`;
 }
 
@@ -72,6 +73,7 @@ export function Clue({ state, id, rect, sounds, close }) {
   const cell = state.jeopardy.cells[id] ?? {};
   const timer = useTimer(CLUE_SECONDS);
   const majority = clue.kind === 'majority';
+  const sample = clue.kind === 'sample';
   const done = majority ? !!cell.majority : !!cell.shown;
   const leave = () => { dispatch('jClose', { clue: id }); close(); };
   const show = () => { timer.stop(); dispatch('jShow', { clue: id }); };
@@ -105,7 +107,7 @@ export function Clue({ state, id, rect, sounds, close }) {
     const set = (next) => dispatch('jMark', { clue: id, team: team.id, mark: mark === next ? null : next });
     return html`
       <${Cell} label="Riktig" value=${signed(value)} on=${mark === 'right'} onClick=${() => set('right')} />
-      ${clue.kind === 'sample' && html`<${Cell} label="Halvt" value=${signed(value / 2)} on=${mark === 'half'} onClick=${() => set('half')} />`}
+      ${sample && html`<${Cell} label="Halvt" value=${signed(value / 2)} on=${mark === 'half'} onClick=${() => set('half')} />`}
       <${Cell} label="Feil" value=${penalty} tone=${mark === 'wrong' && 'minus'} aria-pressed=${mark === 'wrong'} onClick=${() => set('wrong')} />`;
   };
 
@@ -124,13 +126,17 @@ export function Clue({ state, id, rect, sounds, close }) {
             <b>${pick.toUpperCase()}</b><span>${clue[pick]}</span></button>`)}
         </div>
         <p class="hint">${cell.majority ? 'Trykk igjen for å rette.' : 'Lagene gjetter først. Så stemmer alle samtidig, og du trykker på det flest valgte.'}</p>`
-      : clue.kind === 'sound' ? html`<p class="clue-text">Hvor kommer lyden fra?</p>
+      : sample && done ? html`<p class="answer reveal" style=${{ '--fit': clue.answer.length > 60 ? 0.8 : 1 }}>${clue.answer}</p>
+        <p class="hint">Originalen: ${clue.play}</p>
+        <div class="sounds">
+          ${sounds[id] && html`<${Sound} key="original" src=${sounds[id]} label="Spill originalen" />`}
+          ${sounds[`${id}-fasit`] && html`<${Sound} key="fasit" src=${sounds[`${id}-fasit`]} label="Spill den nye sangen" />`}
+        </div>`
+      : clue.play ? html`<p class="clue-text">${sample ? 'Hvilken nyere sang har brukt denne?' : 'Hvor kommer lyden fra?'}</p>
         ${sounds[id] ? html`<${Sound} src=${sounds[id]} />` : !done && html`<p class="hint">Programlederen spiller av lyden.</p>`}`
-      : html`${clue.kind === 'sample' && html`<p class="hint">Hvilken nyere sang har brukt denne?</p>`}
-        <p class="clue-text" style=${{ '--fit': length < 45 ? 1.25 : length < 90 ? 1 : 0.82 }}>${clue.text}</p>
-        ${clue.kind === 'sample' && sounds[id] && html`<${Sound} src=${sounds[id]} />`}`}
-      ${done && !majority && html`<p class="answer reveal">${clue.answer}</p>`}
-      ${done && clue.kind === 'sound' && html`<p class="hint">${clue.play}</p>`}
+      : html`<p class="clue-text" style=${{ '--fit': length < 45 ? 1.25 : length < 90 ? 1 : 0.82 }}>${clue.text}</p>`}
+      ${done && !majority && !sample && html`<p class="answer reveal">${clue.answer}</p>
+        ${clue.play && html`<p class="hint">${clue.play}</p>`}`}
     </div>
     <div class="controls">
       <${Timer} timer=${timer} seconds=${CLUE_SECONDS} />

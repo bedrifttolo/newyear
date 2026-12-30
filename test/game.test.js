@@ -6,10 +6,10 @@ import { FINAL, HOST } from '../shared/content.js';
 const play = (...actions) => actions.reduce(reduce, newGame());
 const totals = (s) => TEAM_IDS.map((t) => scores(s)[t].total);
 
-test('nytt spill: tre lag, programlederen spiller ikke, og null poeng', () => {
+test('nytt spill: lagene har 5, 6 og 6 personer, programlederen i parentes på Lag 3, og null poeng', () => {
   const s = newGame();
-  assert.deepEqual(s.teams.map((t) => t.people.length), [5, 6, 5]);
-  assert.ok(!s.teams.some((t) => t.people.some((p) => p.name === HOST)));
+  assert.deepEqual(s.teams.map((t) => t.people.length), [5, 6, 6]);
+  assert.equal(s.teams[2].people.at(-1).name, `(${HOST})`);
   assert.deepEqual(totals(s), [0, 0, 0]);
   assert.equal(CLUES.size, 25);
 });

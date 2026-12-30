@@ -69,7 +69,7 @@ function CheatSheet({ sounds }) {
     <tbody>${cat.clues.map((clue) => {
       const id = `${cat.id}-${clue.value}`;
       const withSound = cat.kind === 'sound' || cat.kind === 'sample';
-      return html`<tr><th scope="row">${clue.value}</th><td>${clue.play ?? clue.text}${withSound && html`<br /><small>${sounds[id] ? 'Lydfil ligger klar' : html`Lydfil mangler: <code>lyder/${id}.mp3</code>`}</small>`}</td><td>${clue.answer}</td></tr>`;
+      return html`<tr><th scope="row">${clue.value}</th><td>${clue.play ?? clue.text}${withSound && html`<br /><small>${sounds[id] ? 'Lydfil ligger klar' : html`Lydfil mangler: <code>lyder/${id}.mp3</code>`}</small>`}</td><td>${clue.answer}${sounds[`${id}-fasit`] && html`<br /><small>Lydfil ligger klar</small>`}</td></tr>`;
     })}</tbody>
   </table>`);
 }

@@ -5,8 +5,8 @@ export const HOST = 'Thomas';
 
 export const TEAMS = [
   { id: 'a', name: 'Lag 1', people: ['Chris', 'Ruben', 'Erlend', 'Elijah', 'Stian'] },
-  { id: 'b', name: 'Lag 2', people: ['Henrik', 'Adrian', 'Markus', 'Andrea', 'Fisken', 'Radushan'] },
-  { id: 'c', name: 'Lag 3', people: ['Daria', 'Ahmed', 'Kristian', 'Håvard', 'Preben'] },
+  { id: 'b', name: 'Lag 2', people: ['Henrik', 'Adrian', 'Markus', 'Fisken', 'Radushan', 'Nehemia'] },
+  { id: 'c', name: 'Lag 3', people: ['Daria', 'Ahmed', 'Kristian', 'Håvard', 'Preben', '(Thomas)'] },
 ];
 
 // «title» leses etter «Send frem den som …»
@@ -27,12 +27,12 @@ export const TASKS = [
 export const BID_TASK = 2; // oppgaven med bud: 3 poeng hvis det går, ellers 2 til hver av de andre
 
 export const STATEMENTS = [
-  { text: 'Hvem i rommet har sovnet på badet her med fotmatte oppå hodet?', answer: 'Håvard' },
-  { text: 'Hvem i rommet er bedre kjent som «Chuggekongen»?', answer: 'Preben' },
+  { text: 'Hvem i rommet har sovnet på badet her med fotmatte oppå hodet?', answer: 'Preben' },
+  { text: 'Hvem i rommet er bedre kjent som «Chuggekongen»?', answer: 'Håvard' },
   { text: 'Hvem i rommet møter alltid opp med kun 3 pils, og ender med å drikke 6?', answer: 'Henrik' },
-  { text: 'Hvem i rommet har skåret på straffespark som keeper for Fyllingsdalen?', answer: 'Markus' },
+  { text: 'Hvem har skåret mål som keeper for Fyllingsdalen?', answer: 'Markus' },
   { text: 'Hvem i rommet snakker mest og høyest?', answer: 'Stian' },
-  { text: 'Hvem i rommet har hatt flest hjernerystelser fra å spille fotball?', answer: 'Erlend' },
+  { text: 'Hvem måtte slutte med å stå i mål på grunn av for mange hjernerystelser?', answer: 'Erlend' },
 ];
 
 // kind: sound = verten spiller en lyd, sample = halve poeng for artist og tittel,
@@ -43,19 +43,19 @@ export const CATEGORIES = [
     clues: [
       { value: 1, play: 'Introduksjonslyden før en film eller serie', answer: 'Netflix' },
       { value: 2, play: 'Lyden av mottatt betaling', answer: 'Vipps' },
-      { value: 3, play: 'Lyden når man finner en motstander', answer: 'FIFA Ultimate Team' },
-      { value: 4, play: 'Bakgrunnsmusikken fra Mii Channel', answer: 'Nintendo Wii' },
-      { value: 5, play: 'Lyden når man mottar en venneforespørsel', answer: 'Club Penguin' },
+      { value: 3, play: 'Ringelyden når noen ringer deg', answer: 'Skype' },
+      { value: 4, play: 'Lyden på slutten av PC-reklamer', answer: 'Intel' },
+      { value: 5, play: 'Lyden når du kobler noe til PC-en', answer: 'Windows' },
     ],
   },
   {
     id: 'sample', name: 'Hvem samplet denne?', kind: 'sample',
     clues: [
-      { value: 1, text: 'ABBA – Gimme! Gimme! Gimme!', answer: 'Madonna – Hung Up' },
-      { value: 2, text: 'Rick James – Super Freak', answer: 'MC Hammer – U Can’t Touch This' },
-      { value: 3, text: 'Etta James – Something’s Got a Hold on Me', answer: 'Avicii – Levels' },
-      { value: 4, text: 'a-ha – Take On Me', answer: 'Pitbull & Christina Aguilera – Feel This Moment' },
-      { value: 5, text: 'Fergie – Glamorous', answer: 'Jack Harlow – First Class' },
+      { value: 1, play: 'ABBA – Gimme! Gimme! Gimme!', answer: 'Madonna – Hung Up' },
+      { value: 2, play: 'Dire Straits – Money for Nothing', answer: 'Justice, Tame Impala, SZA & King Gizzard & The Lizard Wizard – Flower in a Hurricane' },
+      { value: 3, play: 'Etta James – Something’s Got a Hold on Me', answer: 'Avicii – Levels' },
+      { value: 4, play: 'Fergie feat. Ludacris – Glamorous', answer: 'Jack Harlow – First Class' },
+      { value: 5, play: 'a-ha – Take On Me', answer: 'Pitbull feat. Christina Aguilera – Feel This Moment' },
     ],
   },
   {

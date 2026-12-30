@@ -49,14 +49,55 @@ function settle() {
     const next = top(scenes[i + 1]);
     if (pos <= end + 2 || pos >= next - 2) continue;
     const share = (pos - end) / (next - end);
-    glide(share > (direction > 0 ? 0.15 : 0.85) ? next : end, { duration: 0.6 });
+    glide(share > (direction > 0 ? 0.25 : 0.75) ? next : end, { duration: 0.6 });
     return;
   }
 }
 
+/**
+ * Ett sveip flytter høyst til nabospillet, uansett hvor hardt man sveiper.
+ * Styreflaten sender rulling lenge etter at fingrene er borte, så et sveip varer til det
+ * har vært stille en stund og siden er framme, eller til farten tydelig øker igjen.
+ */
+let swipe = null;
+
+function reach() {
+  const at = lenis.targetScroll;
+  let i = scenes.length - 1;
+  while (i > 0 && top(scenes[i]) > at + 2) i--;
+  const start = top(scenes[i]);
+  const end = start + scenes[i].offsetHeight - innerHeight;
+  return {
+    low: at > end + 2 || !scenes[i - 1] ? start : top(scenes[i - 1]),
+    high: scenes[i + 1] ? top(scenes[i + 1]) : start,
+  };
+}
+
+function oneAtATime(data) {
+  const { event, deltaY } = data;
+  if (!event.type.includes('wheel') || !deltaY || event.ctrlKey || !pinned.matches || lenis.isStopped) return true;
+  const now = performance.now();
+  const wait = swipe ? now - swipe.at : Infinity;
+  const speed = Math.abs(deltaY) / Math.min(Math.max(wait, 8), 200);
+  const arrived = Math.abs(lenis.targetScroll - scrollY) < 30;
+  if (swipe && arrived) {
+    swipe.rising = speed > swipe.ebb * 3 + 0.8 ? swipe.rising + 1 : 0;
+    if (!swipe.rising) swipe.ebb = Math.min(swipe.ebb, speed);
+  }
+  if (!swipe || (arrived && (wait > 200 || swipe.rising > 1))) swipe = { ...reach(), ebb: Infinity, rising: 0 };
+  swipe.at = now;
+  const goal = Math.min(Math.max(lenis.targetScroll + deltaY, swipe.low), swipe.high);
+  data.deltaY = goal - lenis.targetScroll;
+  if (data.deltaY) return true;
+  event.preventDefault();
+  return false;
+}
+
 export function goTo(id, options = {}) {
   const el = document.getElementById(id);
-  if (el) glide(el, { duration: calm.matches ? 0 : 1.1, force: true, ...options });
+  if (!el) return;
+  swipe = { low: top(el), high: top(el), at: performance.now(), ebb: Infinity, rising: 0 };
+  glide(el, { duration: calm.matches ? 0 : 1.1, force: true, ...options });
 }
 
 export function step(delta) {
@@ -70,7 +111,7 @@ export function startScenes(enter) {
   onEnter = enter;
   scenes = [...document.querySelectorAll('.scene')];
   history.scrollRestoration = 'manual';
-  lenis = new Lenis({ autoRaf: true, lerp: calm.matches ? 1 : 0.11 });
+  lenis = new Lenis({ autoRaf: true, lerp: calm.matches ? 1 : 0.11, virtualScroll: oneAtATime });
   lenis.on('virtual-scroll', () => { lastInput = performance.now(); moving = false; });
   lenis.on('scroll', () => {
     if (lenis.direction) direction = lenis.direction;
